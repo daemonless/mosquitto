@@ -1,0 +1,56 @@
+name: mosquitto
+
+x-daemonless:
+  title: "Eclipse Mosquitto"
+  icon: ":simple-eclipsemosquitto:"
+  category: "Automation & Comms"
+  description: "Open-source Eclipse Mosquitto MQTT broker with WebSockets support for IoT and smart home messaging (Home Assistant, Zigbee2MQTT, Node-RED)."
+  upstream_url: "https://github.com/eclipse-mosquitto/mosquitto"
+  web_url: "https://mosquitto.org/"
+  freshports_url: "https://www.freshports.org/net/mosquitto/"
+  user: "bsd"
+  mlock: false
+  upstream_binary: false
+  community: "Discord:https://discord.gg/Kb9tkhecZT"
+  appjail: true
+
+  docs:
+    env:
+      PUID: "User ID for the application process"
+      PGID: "Group ID for the application process"
+      TZ: "Timezone for the container"
+      MQTT_USERNAME:
+        desc: "Initial MQTT username; creates a password file and disables anonymous access when paired with MQTT_PASSWORD"
+        optional: true
+      MQTT_PASSWORD:
+        desc: "Password for MQTT_USERNAME; leave blank for anonymous local access"
+        optional: true
+      MOSQUITTO_ARGS:
+        desc: "Extra mosquitto CLI arguments"
+        optional: true
+    volumes:
+      /config: "Configuration, persistence database, and password files"
+    ports:
+      1883: "MQTT broker port"
+      9001: "MQTT over WebSockets port"
+
+services:
+  mosquitto:
+    image: ghcr.io/daemonless/mosquitto:latest
+    container_name: mosquitto
+    restart: unless-stopped
+
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      # Optional: set both to create /config/passwd and disable anonymous access
+      # - MQTT_USERNAME=
+      # - MQTT_PASSWORD=
+
+    volumes:
+      - /path/to/containers/mosquitto:/config
+
+    ports:
+      - "1883:1883"
+      - "9001:9001"

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Start mosquitto; /init has already dropped to the run user.
+
+set -e
+
+# Intentional word splitting: MOSQUITTO_ARGS holds optional CLI flags.
+# shellcheck disable=SC2086
+exec /usr/local/sbin/mosquitto -c /config/mosquitto.conf ${MOSQUITTO_ARGS}
