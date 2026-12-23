@@ -1,0 +1,52 @@
+ARG BASE_VERSION=15
+FROM ghcr.io/daemonless/base-exec:${BASE_VERSION}
+
+ARG FREEBSD_ARCH=amd64
+ARG PKG_NAME="mosquitto"
+ARG PACKAGES="${PKG_NAME}"
+
+# --- Metadata (Injected by Generator) ---
+LABEL org.opencontainers.image.title="{{ title }}" \
+      org.opencontainers.image.description="{{ description }}" \
+      org.opencontainers.image.source="{{ repo_url }}" \
+      org.opencontainers.image.url="{{ web_url }}" \
+      org.opencontainers.image.licenses="EPL-2.0 OR BSD-3-Clause" \
+      org.opencontainers.image.vendor="daemonless" \
+      org.opencontainers.image.authors="daemonless" \
+      io.daemonless.category="{{ category }}" \
+{%- if ports %}
+      io.daemonless.port="{{ ports[0].port }}" \
+{%- endif %}
+{%- if volumes %}
+      io.daemonless.volumes="{{ volumes | map(attribute='path') | join(',') }}" \
+{%- endif %}
+      io.daemonless.arch="${FREEBSD_ARCH}" \
+      io.daemonless.pkg-source="pkg" \
+      io.daemonless.pkg-name="${PKG_NAME}" \
+      io.daemonless.packages="${PACKAGES}"
+
+# Install mosquitto with pkg-slim enabled
+RUN pkg-slim enable && \
+    pkg update && \
+    pkg install -y ${PACKAGES} && \
+    mkdir -p /app /config /config/data /config/conf.d && \
+    pkg query '%v' ${PKG_NAME} > /app/version && \
+    chown -R bsd:bsd /config && \
+    pkg clean -ay && \
+    rm -rf /var/cache/pkg/* /var/db/pkg/repos/* /var/db/pkg/repo-*.sqlite
+
+# Copy root filesystem
+COPY root/ /
+RUN chmod +x /healthz /daemonless/libexec/mosquitto /daemonless/init.d/*
+
+CMD ["/daemonless/libexec/mosquitto"]
+
+ENV MOSQUITTO_ARGS=""
+
+{%- if ports %}
+EXPOSE {{ ports | map(attribute='port') | join(' ') }}
+{%- endif %}
+
+{%- if volumes %}
+VOLUME {{ volumes | map(attribute='path') | join(' ') }}
+{%- endif %}

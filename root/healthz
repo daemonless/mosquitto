@@ -1,0 +1,4 @@
+#!/bin/sh
+# Daemonless healthcheck for Eclipse Mosquitto
+
+nc -z 127.0.0.1 1883 >/dev/null 2>&1
